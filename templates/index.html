@@ -1,0 +1,1165 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Tracker — Financial Dashboard{% endblock %}
+
+{% block content %}
+<div id="app" class="min-h-screen flex flex-col transition-colors duration-200">
+  
+  <!-- ====================================================================== -->
+  <!-- 1. AUTHENTICATION SECTION (Visible when logged out)                     -->
+  <!-- ====================================================================== -->
+  <section id="authSection" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Ambient background glow -->
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md z-10">
+      <!-- Logo & Heading -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 mb-3 shadow-lg shadow-indigo-500/10">
+          <i data-lucide="wallet-cards" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white">Expense Tracker</h1>
+        <p class="text-sm text-slate-400 mt-1">Take complete control of your finances & balances</p>
+      </div>
+
+      <!-- Auth Container Card -->
+      <div class="glass-card rounded-2xl p-6 md:p-8 shadow-2xl">
+        <!-- Auth Tabs (Login / Register) -->
+        <div class="flex rounded-xl bg-slate-900/80 p-1 mb-6 border border-slate-800">
+          <button id="tabLoginBtn" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-white bg-indigo-600 shadow-sm">
+            Sign In
+          </button>
+          <button id="tabRegisterBtn" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-400 hover:text-slate-200">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Auth Error Banner -->
+        <div id="authErrorBanner" class="hidden mb-4 p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+          <span id="authErrorMsg">Error message</span>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="loginEmail">Email Address</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginEmail" type="email" required placeholder="alex@example.com"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="loginPassword">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginPassword" type="password" required placeholder="••••••••"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+          </div>
+          <button type="submit" id="loginSubmitBtn"
+            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold rounded-xl transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 text-sm mt-2">
+            <span>Sign In to Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="registerName">Full Name</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="registerName" type="text" required placeholder="Alex Mercer"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="registerEmail">Email Address</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="registerEmail" type="email" required placeholder="alex@example.com"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="registerPassword">Password (Min 6 chars)</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="registerPassword" type="password" required minlength="6" placeholder="••••••••"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider" for="registerInitialBalance">
+                Starting Baseline Balance
+              </label>
+              <span class="text-[11px] text-slate-400">Optional</span>
+            </div>
+            <div class="relative">
+              <span class="text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-sm">₹</span>
+              <input id="registerInitialBalance" type="number" step="0.01" value="0.00" placeholder="0.00"
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Your current balance before tracking new expenses.</p>
+          </div>
+          <button type="submit" id="registerSubmitBtn"
+            class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold rounded-xl transition shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 text-sm mt-2">
+            <span>Create Account & Seed Categories</span>
+            <i data-lucide="check" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Quick Demo Account Fills -->
+        <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-center gap-3">
+          <button type="button" id="quickDemoBtn"
+            class="text-xs text-indigo-400 hover:text-indigo-300 font-medium inline-flex items-center gap-1.5 hover:underline">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>
+            <span>Demo User</span>
+          </button>
+          <span class="text-slate-600">•</span>
+          <button type="button" id="quickAdminBtn"
+            class="text-xs text-amber-400 hover:text-amber-300 font-medium inline-flex items-center gap-1.5 hover:underline">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>Admin Demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 2. AUTHENTICATED DASHBOARD (Visible when logged in)                    -->
+  <!-- ====================================================================== -->
+  <section id="appSection" class="min-h-screen flex flex-col hidden">
+    <!-- Top Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40 px-4 lg:px-8 py-3.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <!-- Logo & Navigation Tabs -->
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-bold text-white leading-tight">Expense Tracker</h1>
+              <p class="text-xs text-slate-400">Personal Balance & Expense Manager</p>
+            </div>
+          </div>
+
+          <!-- Main View Tabs (Dashboard vs Credit Cards) -->
+          <nav class="hidden sm:flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+            <button id="navTabDashboard" type="button" class="nav-view-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5">
+              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+              <span>Dashboard</span>
+            </button>
+            <button id="navTabCards" type="button" class="nav-view-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+              <span>Credit Cards</span>
+              <span id="navCardsBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-800 text-indigo-300 font-semibold border border-slate-700">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Profile & Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Theme Palette Selector (Accents) -->
+          <div class="relative">
+            <button id="themePaletteBtn" title="Change Color Theme"
+              class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+              <i data-lucide="palette" class="w-4 h-4"></i>
+            </button>
+            <div id="themePaletteMenu" class="hidden absolute right-0 mt-2 w-36 glass-card rounded-xl p-2 shadow-2xl z-50 border border-slate-700/80 space-y-1">
+              <div class="text-[10px] uppercase font-bold text-slate-400 px-2 py-1">Theme Accent</div>
+              <button data-accent="indigo" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                <span>Indigo</span>
+              </button>
+              <button data-accent="emerald" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span>Emerald</span>
+              </button>
+              <button data-accent="ocean" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+                <span>Ocean</span>
+              </button>
+              <button data-accent="rose" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span>Rose</span>
+              </button>
+              <button data-accent="amber" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span>Amber</span>
+              </button>
+              <button data-accent="purple" class="accent-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs hover:bg-slate-800/80 transition text-slate-200">
+                <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+                <span>Purple</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Light / Dark Mode Toggle -->
+          <button id="themeModeToggleBtn" title="Toggle Light / Dark Mode"
+            class="p-2 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition">
+            <i data-lucide="sun" id="themeSunIcon" class="w-4 h-4 hidden"></i>
+            <i data-lucide="moon" id="themeMoonIcon" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Admin Dashboard Button (Only for Admins) -->
+          <button id="adminPanelOpenBtn" title="Open Admin Panel"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Admin</span>
+          </button>
+
+          <!-- Baseline balance button -->
+          <button id="openBalanceModalBtn" title="Click to edit starting baseline balance"
+            class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs text-slate-300 transition">
+            <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Baseline: <strong id="headerInitialBalance" class="text-white">₹0.00</strong></span>
+            <i data-lucide="pencil" class="w-3 h-3 text-slate-400 ml-0.5"></i>
+          </button>
+
+          <!-- User Info pill -->
+          <div class="flex items-center gap-2 pl-1 sm:pl-2">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center font-bold text-xs uppercase" id="userAvatar">
+              U
+            </div>
+            <div class="hidden md:flex flex-col">
+              <span id="userNameDisplay" class="text-xs font-bold text-slate-200">User</span>
+              <span id="userRoleBadge" class="text-[9px] text-indigo-400 font-semibold uppercase">Standard</span>
+            </div>
+          </div>
+
+          <!-- Logout Button -->
+          <button id="logoutBtn" title="Sign Out"
+            class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-6">
+      
+      <!-- ================================================================== -->
+      <!-- 2A. DASHBOARD VIEW (Default active view)                           -->
+      <!-- ================================================================== -->
+      <div id="dashboardView" class="space-y-6">
+      
+      <!-- Period Selector & Range Header -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <span>Financial Overview</span>
+            <span id="periodBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">This Month</span>
+          </h2>
+          <p id="periodSubtitle" class="text-xs text-slate-400 mt-0.5">Showing balances & transactions for current period</p>
+        </div>
+
+        <!-- Period Toggle Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button data-period="month" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white shadow-sm">
+            This Month
+          </button>
+          <button data-period="week" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
+            This Week
+          </button>
+          <button data-period="last_month" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
+            Last Month
+          </button>
+          <button data-period="all" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
+            All Time
+          </button>
+          <button data-period="custom" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
+            Custom
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Date Range Bar (Initially hidden) -->
+      <div id="customDateContainer" class="hidden p-4 rounded-xl glass-card flex flex-wrap items-center gap-4 text-xs">
+        <div class="flex items-center gap-2">
+          <label class="text-slate-400 font-medium">From:</label>
+          <input type="date" id="customStartDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-slate-400 font-medium">To:</label>
+          <input type="date" id="customEndDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+        </div>
+        <button id="applyCustomDateBtn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition">
+          Apply Filter
+        </button>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- 4 PRIMARY FINANCIAL METRIC CARDS                                    -->
+      <!-- ================================================================== -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Opening Balance -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 gradient-border-indigo flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+            <span>Opening Balance</span>
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div>
+            <div id="metricOpeningBalance" class="text-2xl font-extrabold text-white tracking-tight">₹0.00</div>
+            <p class="text-[11px] text-slate-400 mt-1">Starting balance at period start</p>
+          </div>
+        </div>
+
+        <!-- 2. Total Credits (Income) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 gradient-border-emerald flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+            <span>Total Credits</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div>
+            <div id="metricTotalCredits" class="text-2xl font-extrabold text-emerald-400 tracking-tight">+₹0.00</div>
+            <p id="metricCreditsCount" class="text-[11px] text-slate-400 mt-1">0 incoming transactions</p>
+          </div>
+        </div>
+
+        <!-- 3. Total Expenses -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 gradient-border-rose flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+            <span>Total Expenses</span>
+            <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div>
+            <div id="metricTotalExpenses" class="text-2xl font-extrabold text-rose-400 tracking-tight">-₹0.00</div>
+            <p id="metricExpensesCount" class="text-[11px] text-slate-400 mt-1">0 outgoing transactions</p>
+          </div>
+        </div>
+
+        <!-- 4. Closing Balance -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 gradient-border-amber flex flex-col justify-between">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+            <span>Closing Balance</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div>
+            <div id="metricClosingBalance" class="text-2xl font-extrabold text-white tracking-tight">₹0.00</div>
+            <p id="metricNetChange" class="text-[11px] text-slate-400 mt-1">Net period change: ₹0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- DASHBOARD MAIN BODY: FORM & CHARTS (LEFT), TRANSACTIONS (RIGHT)      -->
+      <!-- ================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT COLUMN: ENTRY FORM & ANALYTICS CHARTS (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- SMALL TRANSACTION ENTRY FORM -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-400"></i>
+                <span>Add Transaction</span>
+              </h3>
+              <span class="text-[11px] text-slate-400">Expense or Credit</span>
+            </div>
+
+            <form id="transactionForm" class="space-y-4">
+              <!-- Type Toggle (Expense vs Credit) -->
+              <div class="grid grid-cols-2 gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                <button type="button" id="formTypeExpense"
+                  class="py-2 text-xs font-bold rounded-lg transition text-white bg-rose-600 shadow-sm flex items-center justify-center gap-1.5">
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  <span>Expense</span>
+                </button>
+                <button type="button" id="formTypeCredit"
+                  class="py-2 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
+                  <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                  <span>Credit (Income)</span>
+                </button>
+              </div>
+
+              <!-- Amount & Date (2 columns) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="txAmount">Amount</label>
+                  <div class="relative">
+                    <span class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 font-semibold text-sm">₹</span>
+                    <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+                      class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="txDate">Date</label>
+                  <input id="txDate" type="date" required
+                    class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                </div>
+              </div>
+
+              <!-- Category Dropdown -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="txCategory">Category</label>
+                <select id="txCategory" required
+                  class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                  <!-- Injected via JavaScript -->
+                </select>
+              </div>
+
+              <!-- Payment Method / Credit Card -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider" for="txCard">Payment Method</label>
+                  <span class="text-[10px] text-slate-400">Optional</span>
+                </div>
+                <select id="txCard"
+                  class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                  <option value="">Cash / Bank Account</option>
+                  <!-- Injected via JavaScript -->
+                </select>
+              </div>
+
+              <!-- Description / Details -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="txDescription">Description</label>
+                <input id="txDescription" type="text" required placeholder="e.g. Grocery trip, Monthly Wi-Fi, Freelance gig"
+                  class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+              </div>
+
+              <!-- Submit button -->
+              <button type="submit" id="addTxSubmitBtn"
+                class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold rounded-xl transition shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 text-xs">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span id="addTxBtnLabel">Record Expense</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ANALYTICS CHARTS CARD -->
+          <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+              <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-400"></i>
+                <span>Spending by Category</span>
+              </h3>
+            </div>
+            
+            <div class="relative h-56 flex items-center justify-center">
+              <canvas id="categoryDonutChart"></canvas>
+              <div id="noChartDataNotice" class="hidden absolute text-center text-xs text-slate-500">
+                No expense data recorded in this period.
+              </div>
+            </div>
+
+            <!-- Spending Timeline Bar Chart -->
+            <div class="pt-4 border-t border-slate-800">
+              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-400"></i>
+                <span>Timeline Activity</span>
+              </h4>
+              <div class="relative h-44">
+                <canvas id="trendBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: TRANSACTION HISTORY & FILTER TOOLBAR (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card rounded-2xl p-5 shadow-xl flex flex-col min-h-[600px]">
+            
+            <!-- Card Header & Filter Toolbar -->
+            <div class="space-y-3 pb-4 border-b border-slate-800">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-white">Expense & Credit History</h3>
+                  <span id="txCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">0 items</span>
+                </div>
+                <button id="resetFiltersBtn" class="text-xs text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1 font-medium">
+                  <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                  <span>Reset filters</span>
+                </button>
+              </div>
+
+              <!-- Filter Controls Row -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+                <!-- Search input -->
+                <div class="sm:col-span-5 relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="filterSearchInput" type="text" placeholder="Search description..."
+                    class="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-8 pr-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <!-- Type filter pills -->
+                <div class="sm:col-span-4 flex rounded-xl bg-slate-900 p-0.5 border border-slate-700/80">
+                  <button data-type="ALL" class="filter-type-btn flex-1 py-1.5 rounded-lg font-semibold transition text-white bg-indigo-600">
+                    All
+                  </button>
+                  <button data-type="EXPENSE" class="filter-type-btn flex-1 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">
+                    Expense
+                  </button>
+                  <button data-type="CREDIT" class="filter-type-btn flex-1 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">
+                    Credit
+                  </button>
+                </div>
+
+                <!-- Category filter dropdown -->
+                <div class="sm:col-span-3">
+                  <select id="filterCategorySelect"
+                    class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-indigo-500 transition">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transactions List -->
+            <div class="flex-1 overflow-y-auto mt-2 divide-y divide-slate-800/60" id="transactionsListContainer">
+              <!-- Injected dynamically via JavaScript -->
+            </div>
+
+            <!-- Empty State (Shown when no transactions match) -->
+            <div id="noTransactionsNotice" class="hidden my-auto py-12 flex flex-col items-center justify-center text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-800/60 text-slate-500 flex items-center justify-center mb-3">
+                <i data-lucide="inbox" class="w-6 h-6"></i>
+              </div>
+              <h4 class="text-sm font-bold text-slate-300">No transactions found</h4>
+              <p class="text-xs text-slate-500 mt-1 max-w-xs">There are no records matching your current filter criteria or date range.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      </div><!-- End of dashboardView -->
+
+      <!-- ================================================================== -->
+      <!-- 2B. CREDIT CARDS VIEW (Visible when Credit Cards tab is active)    -->
+      <!-- ================================================================== -->
+      <div id="cardsView" class="space-y-6 hidden">
+        <!-- Credit Cards Top Bar -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800/80">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <span>Credit Card Portfolio</span>
+              <span id="cardsTotalCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">0 Cards</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Track remaining available credit, statement bills, spending analytics, and cash advances</p>
+          </div>
+          <button id="openAddCardModalBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Add Credit Card</span>
+          </button>
+        </div>
+
+        <!-- Credit Cards Grid -->
+        <div id="cardsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Injected dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty Cards Notice -->
+        <div id="noCardsNotice" class="hidden py-16 flex flex-col items-center justify-center text-center glass-card rounded-2xl">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center mb-3">
+            <i data-lucide="credit-card" class="w-7 h-7"></i>
+          </div>
+          <h4 class="text-base font-bold text-white">No credit cards added yet</h4>
+          <p class="text-xs text-slate-400 mt-1 max-w-sm">Add your credit cards to track limits, remaining credit, statement cycles, and cash advances.</p>
+          <button id="emptyAddCardBtn" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs flex items-center gap-2 shadow-md transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Your First Card</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: EDIT STARTING BASELINE BALANCE                                 -->
+  <!-- ====================================================================== -->
+  <div id="balanceModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="coins" class="w-4 h-4 text-amber-400"></i>
+          <span>Update Starting Balance</span>
+        </h3>
+        <button id="closeBalanceModalBtn" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Set your baseline initial balance. All period opening balances and running closing balances are computed relative to this anchor.
+      </p>
+      <form id="updateBalanceForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="modalInitialBalance">Initial Balance</label>
+          <div class="relative">
+            <span class="text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-sm">₹</span>
+            <input id="modalInitialBalance" type="number" step="0.01" required
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelBalanceModalBtn" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-lg transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition">
+            Save Balance
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: ADMIN CONTROL PANEL (Only accessible to Admins)                 -->
+  <!-- ====================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-700/80 flex flex-col overflow-hidden">
+      <!-- Admin Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-white">System Administration Panel</h3>
+              <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                SuperAdmin
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Platform overview, user management, and app-wide theme controls</p>
+          </div>
+        </div>
+        <button id="closeAdminModalBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Admin Tab Switcher -->
+      <div class="flex items-center gap-2 px-6 pt-4 border-b border-slate-800 bg-slate-900/30 text-xs font-semibold">
+        <button id="adminTabOverviewBtn" class="py-2.5 px-3 border-b-2 border-indigo-500 text-white transition flex items-center gap-1.5">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Platform & Users</span>
+        </button>
+        <button id="adminTabThemeBtn" class="py-2.5 px-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>App-Wide Theme & Colors</span>
+        </button>
+      </div>
+
+      <!-- Admin Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        
+        <!-- SECTION 1: OVERVIEW & USERS -->
+        <div id="adminOverviewSection" class="space-y-6">
+          <!-- Platform Metrics Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Users</span>
+              <span id="adminMetricUsers" class="text-2xl font-black text-white mt-1">0</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Transactions</span>
+              <span id="adminMetricTx" class="text-2xl font-black text-indigo-400 mt-1">0</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Volume (Credits)</span>
+              <span id="adminMetricCreditsVol" class="text-xl font-black text-emerald-400 mt-1">₹0.00</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Volume (Expenses)</span>
+              <span id="adminMetricExpensesVol" class="text-xl font-black text-rose-400 mt-1">₹0.00</span>
+            </div>
+          </div>
+
+          <!-- User Accounts Management Table -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-indigo-400"></i>
+                <span>Registered Users</span>
+              </h4>
+              <span id="adminUserCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">0 accounts</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-3 px-4">User</th>
+                    <th class="py-3 px-4">Baseline</th>
+                    <th class="py-3 px-4">Activity</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4">Joined</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody" class="divide-y divide-slate-800/60">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: ADMIN THEME & FONT CONTROLS -->
+        <div id="adminThemeSection" class="space-y-6 hidden">
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-slate-300">
+            <strong class="text-indigo-300 block mb-1">Admin App-Wide Theming & Typography:</strong>
+            Theme color and font color chosen here are stored persistently in the database and loaded on startup for every user of the application.
+          </div>
+
+          <!-- Curated High-Contrast Palette Presets -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              Recommended Harmonious Color Pairs
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-indigo-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#6366f1" data-font="#f8fafc">
+                <span class="w-4 h-4 rounded-full bg-indigo-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Indigo Slate</span>
+                  <span class="text-[10px] text-slate-400">Crisp & Modern</span>
+                </div>
+              </button>
+
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-emerald-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#10b981" data-font="#f8fafc">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Emerald Growth</span>
+                  <span class="text-[10px] text-slate-400">Fresh Financial</span>
+                </div>
+              </button>
+
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-sky-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#0284c7" data-font="#f8fafc">
+                <span class="w-4 h-4 rounded-full bg-sky-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Ocean Cyan</span>
+                  <span class="text-[10px] text-slate-400">Tech Minimal</span>
+                </div>
+              </button>
+
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-purple-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#8b5cf6" data-font="#faf5ff">
+                <span class="w-4 h-4 rounded-full bg-purple-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Royal Amethyst</span>
+                  <span class="text-[10px] text-slate-400">Luxury & Wealth</span>
+                </div>
+              </button>
+
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-amber-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#f59e0b" data-font="#fffbeb">
+                <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Sunset Amber</span>
+                  <span class="text-[10px] text-slate-400">Warm & Energetic</span>
+                </div>
+              </button>
+
+              <button type="button" class="admin-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-rose-500 transition text-left flex items-center gap-2.5 group"
+                data-theme="#f43f5e" data-font="#fff1f2">
+                <span class="w-4 h-4 rounded-full bg-rose-500 shrink-0 shadow-sm"></span>
+                <div>
+                  <span class="font-bold text-white block leading-tight">Ruby Crimson</span>
+                  <span class="text-[10px] text-slate-400">Bold & Contrast</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <form id="adminThemeForm" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Primary Theme Accent Color -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="adminThemeColorPicker">
+                  App-Wide Primary Theme Color
+                </label>
+                <div class="flex items-center gap-3">
+                  <input type="color" id="adminThemeColorPicker" value="#6366f1" class="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0">
+                  <input type="text" id="adminThemeColorText" value="#6366f1" placeholder="#6366f1"
+                    class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono uppercase focus:outline-none focus:border-indigo-500">
+                </div>
+              </div>
+
+              <!-- Main Font / Text Color -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="adminFontColorPicker">
+                  App-Wide Primary Font / Text Color
+                </label>
+                <div class="flex items-center gap-3">
+                  <input type="color" id="adminFontColorPicker" value="#f8fafc" class="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0">
+                  <input type="text" id="adminFontColorText" value="#f8fafc" placeholder="#f8fafc"
+                    class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono uppercase focus:outline-none focus:border-indigo-500">
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Theme & Font Combination Preview -->
+            <div class="p-4 rounded-xl border border-slate-700/80 bg-slate-900/60 space-y-3">
+              <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Live Combination Preview</span>
+              <div class="p-4 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4" id="adminLivePreviewCard" style="background-color: #111827; border-color: rgba(255, 255, 255, 0.1);">
+                <div class="space-y-1">
+                  <h4 id="adminPreviewHeadline" class="text-base font-extrabold" style="color: #f8fafc;">Sample Financial Metric: ₹45,200</h4>
+                  <p id="adminPreviewSubtext" class="text-xs" style="color: #94a3b8;">High-contrast readable typography preview</p>
+                </div>
+                <button type="button" id="adminPreviewButton" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-md flex items-center gap-1.5" style="background-color: #6366f1;">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Active Theme Button</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Default Theme Mode -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="adminThemeModeSelect">
+                  Default App Mode
+                </label>
+                <select id="adminThemeModeSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                  <option value="dark">Dark Mode (Default)</option>
+                  <option value="light">Light Mode</option>
+                </select>
+              </div>
+
+              <!-- Default Cash Advance Fee % -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="adminCashAdvanceFeePctInput">
+                  Cash Advance Fee (%)
+                </label>
+                <input type="number" step="0.1" min="0" value="2.5" id="adminCashAdvanceFeePctInput"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              </div>
+
+              <!-- Default Cash Advance Minimum Fee -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" for="adminCashAdvanceMinFeeInput">
+                  Cash Advance Min Fee (₹)
+                </label>
+                <input type="number" step="10" min="0" value="250" id="adminCashAdvanceMinFeeInput"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" id="saveAdminThemeBtn"
+                class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Save & Apply App-Wide Theme</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Admin Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-end">
+        <button id="doneAdminModalBtn" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition">
+          Close Admin Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: ADD CREDIT CARD                                                 -->
+  <!-- ====================================================================== -->
+  <div id="addCardModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="credit-card" class="w-5 h-5 text-indigo-400"></i>
+          <span>Add Credit Card</span>
+        </h3>
+        <button id="closeAddCardModalBtn" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="addCardErrorBanner" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+        <span id="addCardErrorMsg">Error</span>
+      </div>
+
+      <form id="addCardForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardName">Card Name / Label</label>
+          <input type="text" id="cardName" required placeholder="e.g. HDFC Millennia, Amazon Pay"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardIssuer">Issuer / Network</label>
+            <input type="text" id="cardIssuer" required placeholder="e.g. Visa, HDFC, SBI"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardLastFour">Last 4 Digits</label>
+            <input type="text" id="cardLastFour" required maxlength="4" pattern="\d{4}" placeholder="1234"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono text-center tracking-widest focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardCreditLimit">Credit Limit (₹)</label>
+          <input type="number" id="cardCreditLimit" required min="1" step="100" placeholder="100000"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardClosingDay">Statement Day (1-31)</label>
+            <input type="number" id="cardClosingDay" required min="1" max="31" placeholder="15"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardDueDay">Payment Due Day (1-31)</label>
+            <input type="number" id="cardDueDay" required min="1" max="31" placeholder="5"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardFeePct">Advance Fee (%)</label>
+            <input type="number" id="cardFeePct" step="0.1" min="0" value="2.5"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1" for="cardColorSelect">Card Color</label>
+            <select id="cardColorSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="#6366f1">Indigo Modern</option>
+              <option value="#059669">Emerald Green</option>
+              <option value="#0284c7">Ocean Blue</option>
+              <option value="#7c3aed">Royal Purple</option>
+              <option value="#e11d48">Ruby Crimson</option>
+              <option value="#1e293b">Slate Obsidian</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddCardBtn" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-lg transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition">
+            Add Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: CASH ADVANCE WITH EXTRA CHARGE                                  -->
+  <!-- ====================================================================== -->
+  <div id="cashAdvanceModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+          <span>Credit Card Cash Advance</span>
+        </h3>
+        <button id="closeCashAdvanceModalBtn" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Transfer funds from your credit card to an account. The withdrawal will be recorded, the extra charge (fee) will be applied, and will appear as an expense in your expense list.
+      </p>
+
+      <!-- Error Banner -->
+      <div id="cashAdvanceErrorBanner" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+        <span id="cashAdvanceErrorMsg">Error</span>
+      </div>
+
+      <form id="cashAdvanceForm" class="space-y-4">
+        <!-- Select Card -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider" for="caCardSelect">Select Credit Card</label>
+            <span id="caRemainingBadge" class="text-[11px] text-emerald-400 font-semibold">Available: ₹0.00</span>
+          </div>
+          <select id="caCardSelect" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <!-- Injected via JavaScript -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Advance Amount -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="caAmountInput">Advance Amount (₹)</label>
+            <input type="number" id="caAmountInput" required min="1" step="100" placeholder="10000"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <!-- Destination Account -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1" for="caDestInput">Destination Account</label>
+            <input type="text" id="caDestInput" required placeholder="e.g. Savings account"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <!-- Dynamic Fee Calculation Preview -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between text-slate-400">
+            <span>Withdrawal Principal:</span>
+            <span id="caCalcPrincipal" class="font-bold text-white">₹0.00</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-400">
+            <span>Extra Charge (Advance Fee):</span>
+            <span id="caCalcFee" class="font-bold text-rose-400">+₹0.00</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800 text-slate-300 font-bold">
+            <span>Total Charged to Card:</span>
+            <span id="caCalcTotal" class="text-amber-400">₹0.00</span>
+          </div>
+          <div class="pt-2 border-t border-slate-800/60">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Expense Comment Preview:</span>
+            <p id="caCommentPreview" class="text-[11px] text-slate-300 font-mono mt-0.5 italic">
+              Cash advance fee – transfer from Visa ending 1234 to Savings account
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelCashAdvanceBtn" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-lg transition">
+            Cancel
+          </button>
+          <button type="submit" id="submitCashAdvanceBtn" class="px-5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-lg shadow-md transition">
+            Confirm Cash Advance
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: CARD BILL ANALYSIS & SPENDING DETAIL                            -->
+  <!-- ====================================================================== -->
+  <div id="cardAnalysisModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-700/80 flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center gap-3">
+          <div id="analysisCardBadgeIcon" class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+            <i data-lucide="credit-card" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="analysisCardTitle" class="text-base font-bold text-white">Card Bill Analysis</h3>
+            <p id="analysisCardSubtitle" class="text-xs text-slate-400">Statement cycles, bill totals, and spending breakdown</p>
+          </div>
+        </div>
+        <button id="closeCardAnalysisModalBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Card Key Metrics Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Remaining Credit</span>
+            <div id="analysisRemainingCredit" class="text-xl font-extrabold text-emerald-400 mt-1">₹0.00</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Outstanding Balance</span>
+            <div id="analysisOutstandingBalance" class="text-xl font-extrabold text-amber-400 mt-1">₹0.00</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Credit Limit</span>
+            <div id="analysisCreditLimit" class="text-xl font-extrabold text-white mt-1">₹0.00</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Current Cycle Due Date</span>
+            <div id="analysisDueDate" class="text-base font-bold text-indigo-300 mt-1">-</div>
+          </div>
+        </div>
+
+        <!-- Bill Analysis: Statement Cycles Table -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="calendar" class="w-4 h-4 text-indigo-400"></i>
+              <span>Statement Cycles Bill Analysis</span>
+            </h4>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-900/90 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">Statement Cycle</th>
+                  <th class="py-2.5 px-3">Period</th>
+                  <th class="py-2.5 px-3">Spent</th>
+                  <th class="py-2.5 px-3">Payments</th>
+                  <th class="py-2.5 px-3">Total Billed</th>
+                  <th class="py-2.5 px-3">Min Due</th>
+                  <th class="py-2.5 px-3">Full Due</th>
+                  <th class="py-2.5 px-3">Due Date</th>
+                </tr>
+              </thead>
+              <tbody id="analysisCyclesTableBody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Spending Breakdown by Category for this card -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
+            <span>Spending Breakdown by Category</span>
+          </h4>
+          <div id="analysisCategoryBreakdownContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Card Transaction History -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="list" class="w-4 h-4 text-indigo-400"></i>
+            <span>Card Transactions</span>
+          </h4>
+          <div id="analysisCardTransactionsContainer" class="divide-y divide-slate-800/60 rounded-xl border border-slate-800 bg-slate-900/60 max-h-60 overflow-y-auto">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-end">
+        <button id="doneCardAnalysisModalBtn" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition">
+          Close Analysis
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

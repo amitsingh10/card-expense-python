@@ -1,0 +1,379 @@
+/* ==========================================================================
+   EXPENSE TRACKER - DYNAMIC THEMING & DESIGN SYSTEM
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Base CSS Variables (Default Dark Mode)
+   -------------------------------------------------------------------------- */
+:root {
+  --app-bg: #0b0f19;
+  --app-text: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  
+  --card-bg: rgba(17, 24, 39, 0.75);
+  --card-bg-solid: #111827;
+  --card-border: rgba(255, 255, 255, 0.08);
+  
+  --input-bg: rgba(15, 23, 42, 0.9);
+  --input-border: #334155;
+  --input-text: #f8fafc;
+  
+  --nav-bg: rgba(15, 23, 42, 0.85);
+  --nav-border: rgba(30, 41, 59, 0.8);
+  
+  --surface-muted: rgba(15, 23, 42, 0.7);
+  --surface-border: #1e293b;
+  
+  --accent-primary: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-glow: rgba(99, 102, 241, 0.25);
+  --accent-text: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   2. Light Theme Variables
+   -------------------------------------------------------------------------- */
+html.light-mode {
+  --app-bg: #f8fafc;
+  --app-text: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+  
+  --card-bg: #ffffff;
+  --card-bg-solid: #ffffff;
+  --card-border: #e2e8f0;
+  
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+  --input-text: #0f172a;
+  
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --nav-border: #e2e8f0;
+  
+  --surface-muted: #f1f5f9;
+  --surface-border: #e2e8f0;
+  
+  --accent-glow: rgba(99, 102, 241, 0.15);
+  --accent-text: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   3. Accent Palette Overrides (Navbar Palette Menu)
+   -------------------------------------------------------------------------- */
+html[data-accent="emerald"] {
+  --accent-primary: #10b981 !important;
+  --accent-hover: #059669 !important;
+  --accent-glow: rgba(16, 185, 129, 0.25) !important;
+}
+html[data-accent="ocean"] {
+  --accent-primary: #0284c7 !important;
+  --accent-hover: #0369a1 !important;
+  --accent-glow: rgba(2, 132, 199, 0.25) !important;
+}
+html[data-accent="rose"] {
+  --accent-primary: #f43f5e !important;
+  --accent-hover: #e11d48 !important;
+  --accent-glow: rgba(244, 63, 94, 0.25) !important;
+}
+html[data-accent="amber"] {
+  --accent-primary: #f59e0b !important;
+  --accent-hover: #d97706 !important;
+  --accent-glow: rgba(245, 158, 11, 0.25) !important;
+}
+html[data-accent="purple"] {
+  --accent-primary: #8b5cf6 !important;
+  --accent-hover: #7c3aed !important;
+  --accent-glow: rgba(139, 92, 246, 0.25) !important;
+}
+html[data-accent="indigo"] {
+  --accent-primary: #6366f1 !important;
+  --accent-hover: #4f46e5 !important;
+  --accent-glow: rgba(99, 102, 241, 0.25) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Global Typography & Core Surface Binding
+   -------------------------------------------------------------------------- */
+body {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+#app {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+  transition: background-color 0.25s ease;
+}
+
+header {
+  background-color: var(--nav-bg) !important;
+  border-bottom: 1px solid var(--nav-border) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-card {
+  background-color: var(--card-bg) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+html.light-mode .glass-card {
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
+}
+
+.glass-card-hover {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-card-hover:hover {
+  border-color: var(--accent-primary) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px var(--accent-glow), 0 8px 10px -6px var(--accent-glow) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Form Inputs & Controls Binding
+   -------------------------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+select,
+textarea {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--input-text) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-dim) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--accent-primary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Dynamic Accent Mapping (Propagates --accent-primary across UI)
+   -------------------------------------------------------------------------- */
+/* Buttons */
+.bg-indigo-600,
+.bg-indigo-500,
+button.bg-indigo-600,
+button.bg-indigo-500 {
+  background-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+}
+
+.hover\:bg-indigo-500:hover,
+.hover\:bg-indigo-600:hover,
+button.bg-indigo-600:hover,
+button.bg-indigo-500:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+.active\:bg-indigo-700:active,
+button.bg-indigo-600:active {
+  background-color: var(--accent-hover) !important;
+}
+
+/* Accent Text & Badges */
+.text-indigo-400,
+.text-indigo-500,
+.text-indigo-300,
+.text-indigo-600 {
+  color: var(--accent-primary) !important;
+}
+
+.hover\:text-indigo-300:hover,
+.hover\:text-indigo-400:hover {
+  color: var(--accent-hover) !important;
+}
+
+/* Borders */
+.border-indigo-500,
+.border-indigo-600 {
+  border-color: var(--accent-primary) !important;
+}
+
+/* Glows & Shadows */
+.shadow-indigo-600\/25,
+.shadow-indigo-600\/20,
+.shadow-indigo-600\/30,
+.shadow-indigo-500\/10,
+.shadow-indigo-500\/20 {
+  box-shadow: 0 10px 25px -5px var(--accent-glow) !important;
+}
+
+/* Translucent Accent Backgrounds */
+.bg-indigo-500\/10,
+.bg-indigo-500\/15,
+.bg-indigo-600\/15,
+.bg-indigo-500\/20,
+.bg-indigo-600\/20,
+.bg-indigo-600\/30 {
+  background-color: var(--accent-glow) !important;
+}
+
+.border-indigo-500\/20,
+.border-indigo-500\/30 {
+  border-color: var(--accent-glow) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Light Mode High-Contrast Overrides
+   -------------------------------------------------------------------------- */
+/* Containers that were hardcoded dark */
+html.light-mode .bg-slate-900,
+html.light-mode .bg-slate-900\/90,
+html.light-mode .bg-slate-900\/80,
+html.light-mode .bg-slate-900\/60,
+html.light-mode .bg-slate-900\/40,
+html.light-mode .bg-slate-900\/30 {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-mode .bg-slate-800,
+html.light-mode .bg-slate-800\/90,
+html.light-mode .bg-slate-800\/80,
+html.light-mode .bg-slate-800\/60,
+html.light-mode .bg-slate-800\/40 {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light-mode .bg-slate-950,
+html.light-mode .bg-slate-950\/85,
+html.light-mode .bg-slate-950\/80 {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+}
+
+html.light-mode .border-slate-800,
+html.light-mode .border-slate-800\/80,
+html.light-mode .border-slate-800\/60,
+html.light-mode .border-slate-700,
+html.light-mode .border-slate-700\/80 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Headings & Text in Light Mode */
+html.light-mode h1,
+html.light-mode h2,
+html.light-mode h3,
+html.light-mode h4,
+html.light-mode .text-white {
+  color: var(--app-text) !important;
+}
+
+html.light-mode .text-slate-100,
+html.light-mode .text-slate-200,
+html.light-mode .text-slate-300 {
+  color: var(--text-secondary) !important;
+}
+
+html.light-mode .text-slate-400 {
+  color: var(--text-muted) !important;
+}
+
+html.light-mode .text-slate-500 {
+  color: var(--text-dim) !important;
+}
+
+/* Ensure button text ALWAYS stays white on solid colored buttons */
+button.bg-indigo-600,
+button.bg-indigo-500,
+button.bg-rose-600,
+button.bg-emerald-600,
+button.bg-amber-600,
+.nav-view-btn.bg-indigo-600,
+button[type="submit"] {
+  color: #ffffff !important;
+}
+
+html.light-mode button.bg-indigo-600 *,
+html.light-mode button.bg-rose-600 *,
+html.light-mode button.bg-emerald-600 *,
+html.light-mode button.bg-amber-600 *,
+html.light-mode .nav-view-btn.bg-indigo-600 * {
+  color: #ffffff !important;
+}
+
+/* Tables in Light Mode */
+html.light-mode thead {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+html.light-mode tbody tr:hover {
+  background-color: rgba(226, 232, 240, 0.5) !important;
+}
+
+/* Modals */
+html.light-mode #balanceModal .glass-card,
+html.light-mode #adminModal .glass-card,
+html.light-mode #addCardModal .glass-card,
+html.light-mode #cashAdvanceModal .glass-card,
+html.light-mode #cardAnalysisModal .glass-card {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-mode #adminModal .bg-slate-900\/60,
+html.light-mode #adminModal .bg-slate-900\/30,
+html.light-mode #cardAnalysisModal .bg-slate-900\/60 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 9999px;
+}
+html.light-mode ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+/* Toast animations */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.toast-enter {
+  animation: slideInRight 0.25s ease-out forwards;
+}
+.toast-exit {
+  animation: fadeOut 0.25s ease-in forwards;
+}
