@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Expense Tracker Web Application
 
 A full-stack, private expense and balance tracking web application with interactive weekly and monthly dashboards, opening and closing balance calculation, category filtering, and SQLite database persistence.
@@ -131,3 +132,6 @@ Run all unit and integration tests with `pytest`:
    $$\text{Period Credits} = \sum_{D_{start} \le t \le D_{end}} \text{Credits}, \quad \text{Period Expenses} = \sum_{D_{start} \le t \le D_{end}} \text{Expenses}$$
 4. **Closing Balance**:
    $$\text{Closing Balance} = \text{Opening Balance} + \text{Period Credits} - \text{Period Expenses}$$
+=======
+# card-expense-python
+>>>>>>> 3d1440ef10b49b016125e1ce8dc4abaf51b51838
